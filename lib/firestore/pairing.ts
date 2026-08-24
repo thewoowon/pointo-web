@@ -21,6 +21,7 @@ import {
 } from "firebase/firestore";
 import { getDb } from "../firebase";
 import { normalizePhone } from "./customer";
+import type { RecentLog } from "./types";
 
 /** 관리자 화면이 적립용 QR을 띄운 뒤 요청을 받아주는 시간. */
 export const QR_WINDOW_MS = 5 * 60 * 1000;
@@ -147,28 +148,46 @@ export async function ensureCustomer(
   await setDoc(doc(db, "terms", compositeId), { agreed: true, date: now });
 }
 
+/** 한 건의 이력을 그 자체로 식별한다. 같은 값이면 새 적립이 아니다. */
+export function recentLogKey(log: RecentLog | null): string {
+  return log ? `${log.at}|${log.action}|${log.amount}` : "";
+}
+
 /**
  * 점주가 적립을 끝냈는지 지켜본다.
  *
  * 세션이 비워지는 것만으로는 "적립됨"과 "점주가 그냥 닫음"을 구별할 수 없어서
- * (앱의 `close()`가 두 경우 모두 리셋한다) 고객 문서를 직접 본다. 잔액이 바뀌면
- * 그게 곧 적립이다. 규칙상 익명 세션도 단건 조회는 되므로 리스너가 붙는다.
+ * (앱의 `close()`가 두 경우 모두 리셋한다) 고객 문서를 직접 본다.
+ *
+ * **잔액 차이로 적립량을 계산하면 안 된다.** 스탬프 모드는 쿠폰이 나올 때 판이
+ * 리셋된다 — 8개에서 12개를 적립하면 쿠폰 2장이 나오고 스탬프는 0이 돼서
+ * 차이가 -8이 된다. 대신 `recentLogs[0]`(가장 최근 건)이 바뀌었는지를 보고,
+ * 적립량은 그 항목의 `amount`를 그대로 쓴다. 쿠폰 획득 문구도 거기 실려 있다.
  *
  * @returns 구독 해제 함수
  */
-export async function watchBalance(
+export async function watchCustomer(
   storeCode: string,
   rawPhone: string,
-  onChange: (balance: { stamps: number; points: number }) => void,
+  onChange: (snapshot: { stamps: number; points: number; latest: RecentLog | null }) => void,
 ): Promise<() => void> {
   const phone = normalizePhone(rawPhone);
-  // 레거시 문서를 쓰는 손님도 있다 — 복합 ID를 고정으로 보면 그 사람은 잔액이
+  // 레거시 문서를 쓰는 손님도 있다 — 복합 ID를 고정으로 보면 그 사람은 상태가
   // 영영 안 바뀌는 것처럼 보인다.
   const docId = (await findUserDocId(storeCode, phone)) ?? `${phone}_${storeCode}`;
   return onSnapshot(doc(getDb(), "users", docId), (snap) => {
     if (!snap.exists()) return;
-    const data = snap.data() as { stamps?: number; points?: number };
-    onChange({ stamps: data.stamps ?? 0, points: data.points ?? 0 });
+    const data = snap.data() as {
+      stamps?: number;
+      points?: number;
+      recentLogs?: RecentLog[];
+    };
+    onChange({
+      stamps: data.stamps ?? 0,
+      points: data.points ?? 0,
+      // 앱 `pushRecentLog`가 새 건을 맨 앞에 넣는다.
+      latest: data.recentLogs?.[0] ?? null,
+    });
   });
 }
 

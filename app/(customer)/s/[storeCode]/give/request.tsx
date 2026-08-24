@@ -13,18 +13,17 @@ import {
   cancelGive,
   customerExists,
   ensureCustomer,
+  recentLogKey,
   requestGive,
-  watchBalance,
+  watchCustomer,
   watchSessionPhone,
   type GiveRequestResult,
 } from "@/lib/firestore/pairing";
 import { ensureCustomerSession } from "@/lib/customer-session";
-import type { StoreConfig } from "@/lib/firestore/types";
+import type { RecentLog, StoreConfig } from "@/lib/firestore/types";
 import { Spinner } from "@/components/ui/spinner";
 
 type Store = { name: string; config: StoreConfig };
-
-type Balance = { stamps: number; points: number };
 
 type Stage =
   | { k: "input" }
@@ -32,18 +31,19 @@ type Stage =
   | { k: "terms" }
   /** 요청이 관리자 화면에 떴다. 점주가 확인해주기를 기다린다 */
   | { k: "waiting" }
-  | { k: "done"; gained: number }
+  /** `log`가 null이면 이력을 못 읽은 것 — 숫자 없이 완료만 알린다 */
+  | { k: "done"; log: RecentLog | null }
   /** 점주가 적립 없이 창을 닫았다 */
   | { k: "cancelled" }
   | { k: "blocked"; reason: GiveRequestResult };
 
 /**
- * 적립이 반영됐는지는 세션이 아니라 **잔액 변화**로 판단한다. 앱은 적립을 했든
- * 그냥 닫았든 세션을 똑같이 비우기 때문에(`useGivePoint.close`) 세션만 봐서는
- * 둘을 구별할 수 없다.
+ * 적립이 반영됐는지는 세션이 아니라 **고객 문서의 최근 이력**으로 판단한다. 앱은
+ * 적립을 했든 그냥 닫았든 세션을 똑같이 비우기 때문에(`useGivePoint.close`)
+ * 세션만 봐서는 둘을 구별할 수 없다.
  *
  * 다만 두 신호는 거의 동시에 오고 순서가 보장되지 않는다. 세션이 먼저 비면
- * 잠깐 기다렸다가 그래도 잔액이 그대로일 때만 "취소"로 본다.
+ * 잠깐 기다렸다가 그래도 새 이력이 없을 때만 "취소"로 본다.
  */
 const SETTLE_MS = 2500;
 
@@ -57,8 +57,9 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
   const [error, setError] = useState<string | null>(null);
   const [stage, setStage] = useState<Stage>({ k: "input" });
 
-  // 기준 잔액. 리스너의 첫 방출이 기준이고, 그 뒤의 변화가 곧 적립이다.
-  const baseline = useRef<Balance | null>(null);
+  // 기준 이력. 리스너의 첫 방출이 기준이고, 그 뒤에 새 건이 얹히면 그게 적립이다.
+  // null = 아직 기준을 못 잡음.
+  const baseline = useRef<string | null>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -139,7 +140,7 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
     }
   }, [agreed, phone, storeCode, submit]);
 
-  // 대기 중일 때만 지켜본다. 잔액이 오르면 완료, 잔액 그대로 세션만 비면 취소.
+  // 대기 중일 때만 지켜본다. 새 이력이 얹히면 완료, 이력 그대로 세션만 비면 취소.
   useEffect(() => {
     if (stage.k !== "waiting") return;
     let alive = true;
@@ -150,21 +151,17 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
       setStage({ k: "cancelled" });
     };
 
-    watchBalance(storeCode, phone, (next) => {
+    watchCustomer(storeCode, phone, ({ latest }) => {
       if (!alive) return;
-      if (!baseline.current) {
-        baseline.current = next;
+      const key = recentLogKey(latest);
+      if (baseline.current === null) {
+        baseline.current = key;
         return;
       }
-      const before = baseline.current;
-      const gained =
-        store?.config.mode === "point"
-          ? next.points - before.points
-          : next.stamps - before.stamps;
-      if (gained === 0) return;
+      if (key === baseline.current) return;
 
       if (settleTimer.current) clearTimeout(settleTimer.current);
-      setStage({ k: "done", gained });
+      setStage({ k: "done", log: latest });
     }).then((stop) => {
       if (!alive) stop();
       else stopBalance = stop;
@@ -185,7 +182,7 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
       stopSession();
       if (settleTimer.current) clearTimeout(settleTimer.current);
     };
-  }, [stage.k, storeCode, phone, store?.config.mode]);
+  }, [stage.k, storeCode, phone]);
 
   const restart = () => {
     baseline.current = null;
@@ -220,7 +217,11 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
       <header className="mb-8 text-center">
         <p className="text-sm text-app-text-mid">{store.name}</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">
-          {stage.k === "done" ? "적립됐어요" : "적립 요청"}
+          {stage.k === "done"
+            ? stage.log?.action === "stamp_used"
+              ? "처리됐어요"
+              : "적립됐어요"
+            : "적립 요청"}
         </h1>
       </header>
 
@@ -269,12 +270,26 @@ export default function GiveRequest({ storeCode }: { storeCode: string }) {
 
       {stage.k === "done" && (
         <Card>
-          <p className="tabular text-center text-4xl font-bold text-app-brand">
-            +{stage.gained.toLocaleString()}
-            <span className="ml-1 text-xl">{unit}</span>
-          </p>
+          {stage.log?.action === "stamp_saved" ? (
+            <p className="tabular text-center text-4xl font-bold text-app-brand">
+              +{stage.log.amount.toLocaleString()}
+              <span className="ml-1 text-xl">{unit}</span>
+            </p>
+          ) : (
+            <p className="text-center text-2xl font-bold text-app-brand">
+              {stage.log?.action === "stamp_used" ? "사용 완료" : "완료"}
+            </p>
+          )}
+          {/* 쿠폰이 나왔으면 그게 손님한테 제일 중요한 소식이다 */}
+          {stage.log?.note && (
+            <p className="mt-3 text-center text-sm font-semibold text-app-text-high">
+              {stage.log.note}
+            </p>
+          )}
           <p className="mt-4 text-center text-sm text-app-text-mid">
-            적립이 완료됐어요. 감사합니다!
+            {stage.log?.action === "stamp_used"
+              ? "처리가 완료됐어요. 감사합니다!"
+              : "적립이 완료됐어요. 감사합니다!"}
           </p>
           <Link
             href={`/s/${storeCode}`}
