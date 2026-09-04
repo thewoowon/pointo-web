@@ -9,10 +9,10 @@ export const SITE_URL = "https://hellopointo.com";
 
 export const SITE_NAME = "포인토";
 
-export const SITE_TAGLINE = "포스 없이, 태블릿 하나로 단골 관리";
+export const SITE_TAGLINE = "매장 포인트 적립, 공기계 한 대로";
 
 export const SITE_DESCRIPTION =
-  "종이 쿠폰은 잃어버리고, 포스는 비싸고. 포인토는 태블릿 한 대로 적립부터 쿠폰 발급까지 끝냅니다. 카페·볼링장·미용실 어디든, 고객은 전화번호만 입력하면 됩니다.";
+  "매장 포인트 적립을 공기계 한 대로 시작하세요. 결제 금액만 누르면 적립률만큼 자동으로 쌓입니다. 손님은 전화번호만 입력하고 앱 설치도 회원가입도 없습니다. 카페·볼링장·미용실 어디든, 쓰던 포스는 그대로 두세요.";
 
 export const APP_STORE_URL = "https://apps.apple.com/app/id6763893004";
 

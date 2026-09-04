@@ -18,7 +18,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "포인토 — 포스 없이, 태블릿 한 대로 단골 관리";
+export const alt = "포인토 — 매장 포인트 적립, 공기계 한 대로";
 
 const BRAND = "#2974ff";
 
@@ -57,8 +57,8 @@ export default async function OpengraphImage() {
             letterSpacing: "-0.02em",
           }}
         >
-          <span>포스 없이,</span>
-          <span>태블릿 한 대로 단골을 만듭니다</span>
+          <span>포인트 적립,</span>
+          <span>공기계 한 대면 충분합니다</span>
         </div>
 
         <div

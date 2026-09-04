@@ -91,9 +91,9 @@ function Footer() {
           <div>
             <Wordmark />
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-              포스 없이, 태블릿 한 대로 시작하는
+              공기계 한 대로 시작하는
               <br />
-              가장 간단한 매장 적립 서비스.
+              가장 간단한 매장 포인트 적립.
             </p>
           </div>
 

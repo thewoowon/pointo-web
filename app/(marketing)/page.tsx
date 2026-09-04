@@ -66,16 +66,18 @@ function Hero() {
           <p className="text-[13px] font-semibold tracking-wide text-white/70 sm:text-sm">
             카페 · 볼링장 · 미용실 · 학원 · 동네 어디든
           </p>
+          {/* h1은 검색해서 들어온 사람이 자기가 친 말을 그대로 봐야 한다.
+              확인된 유입 검색어가 "포인트 적립"이라 그 말을 첫 줄에 둔다. */}
           <h1 className="mt-4 text-[2rem] font-bold leading-[1.25] sm:text-5xl sm:leading-[1.2]">
-            포스 없이,
+            포인트 적립,
             <br />
-            태블릿 한 대로
+            공기계 한 대면
             <br />
-            단골을 만듭니다
+            충분합니다
           </h1>
           <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/85 sm:text-lg">
-            고객은 전화번호만 누르면 적립 끝. 사장님은 앱 하나로 적립·쿠폰·
-            통계까지. 종이 쿠폰과 포스 사이에 없던 선택지입니다.
+            결제 금액만 누르면 적립률만큼 자동으로 쌓입니다. 손님은 전화번호만
+            누르면 끝. 쓰던 포스는 그대로 두세요.
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <AppStoreButton tone="on-brand" />
@@ -221,7 +223,7 @@ function Features() {
           <FeatureRow
             index="01"
             title="고객이 하는 일은 번호를 누르는 것뿐"
-            body="앱 설치도, 회원가입도, 카드 발급도 없습니다. 매장 태블릿에 전화번호를 넣으면 그 자리에서 적립됩니다."
+            body="앱 설치도, 회원가입도, 카드 발급도 없습니다. 매장에 둔 공기계나 태블릿에 전화번호를 넣으면 그 자리에서 적립됩니다."
             bullets={[
               "첫 방문 고객도 같은 화면에서 바로 가입",
               "전화번호 외에는 아무것도 받지 않습니다",
@@ -234,11 +236,11 @@ function Features() {
 
           <FeatureRow
             index="02"
-            title="스탬프로 할지 포인트로 할지, 매장이 정합니다"
-            body="열 잔에 한 잔이 맞는 곳이 있고, 금액만큼 쌓아 두는 편이 맞는 곳이 있습니다. 운영 방식을 매장별로 고르세요."
+            title="결제 금액만 누르면, 적립은 알아서"
+            body="적립률을 한 번 정해두면 12,000원의 2%가 240원으로 바로 계산됩니다. 직원이 암산할 일도, 매장마다 다른 규칙을 외울 일도 없습니다."
             bullets={[
-              "스탬프 개수·쿠폰 종류·환영 문구까지 설정",
-              "카페가 아니어도 됩니다. 게임 수, 이용 횟수 무엇이든",
+              "금액 비례 적립과 직접 입력 중에 고를 수 있어요",
+              "스탬프로 운영해도 됩니다. 열 잔에 한 잔도 그대로",
             ]}
             image="phone-points"
             alt="매장 설정 화면과 포인트 적립 화면 — 5,044P가 쌓여 있다"
