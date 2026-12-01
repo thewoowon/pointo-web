@@ -55,7 +55,11 @@ pyftsubset PretendardVariable.woff2 \
 글자만** 남긴다.
 
 ```bash
-TEXT='포인토포스없이,태블릿한대로단골을만듭니다전화번호하나면적립끝hellopointo.com·'
+# opengraph-image.tsx의 <span> 문구에서 글자를 뽑는다. 손으로 적어 두면 문구가
+# 바뀔 때 빠진다 — 실제로 "공기계·충분합니다"가 빠진 채 한동안 나갔다.
+TEXT="$(python3 -c "
+import re; s = open('app/(marketing)/opengraph-image.tsx').read()
+print(''.join(sorted(set(''.join(re.findall(r'<span>([^<]*)</span>', s)) + '포인토'))))")"
 for W in Bold SemiBold; do
   pyftsubset "Pretendard-$W.otf" --output-file="app/fonts/og-$W.subset.otf" \
     --text="$TEXT" --layout-features='' --no-hinting

@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { ImageResponse } from "next/og";
 
+import { LOGO_PATHS } from "@/components/brand/logo";
+
 /**
  * 링크 미리보기 이미지.
  *
@@ -43,9 +45,13 @@ export default async function OpengraphImage() {
           padding: "72px 80px",
         }}
       >
-        <div style={{ display: "flex", fontFamily: "PretendardSemiBold", fontSize: 34 }}>
-          포인토
-        </div>
+        {/* 로고는 컴포넌트 대신 경로만 넣는다. satori는 className·CSS 변수를
+            못 읽어서, 색과 크기를 여기서 직접 준다. */}
+        <svg width={203} height={48} viewBox="-2 8 1842 436" fill="#ffffff">
+          <path fillRule="evenodd" d={LOGO_PATHS.flower} />
+          <circle cx="389.5" cy="59" r="49" />
+          <path d={LOGO_PATHS.wordmark} />
+        </svg>
 
         <div
           style={{
