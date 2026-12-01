@@ -46,8 +46,8 @@ export const testimonials: Testimonial[] = [
     area: "사내 카페",
     store: "OO카페",
     category: "카페",
-    // 2026-08-11 실측: 이 매장 단독 1,378명.
-    metric: { value: "1,378명", label: "이 매장 단골 고객" },
+    // 2026-12-01 실측: 이 매장 단독 1,576명.
+    metric: { value: "1,576명", label: "이 매장 단골 고객" },
     confirmed: false,
   },
   {

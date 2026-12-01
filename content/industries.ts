@@ -83,8 +83,8 @@ export const industries: Industry[] = [
       },
     ],
     proof: {
-      line: "사내 카페 한 곳에서만 누적 1,378명이 쓰고 있습니다.",
-      measuredAt: "2026-08-11",
+      line: "사내 카페 한 곳에서만 누적 1,576명이 쓰고 있습니다.",
+      measuredAt: "2026-12-01",
     },
   },
 
@@ -128,8 +128,8 @@ export const industries: Industry[] = [
       },
     ],
     proof: {
-      line: "동탄의 한 볼링센터에서 고객 131명, 적립·사용 796건이 쌓였습니다.",
-      measuredAt: "2026-08-11",
+      line: "동탄의 한 볼링센터에서 고객 199명, 적립·사용 1,953건이 쌓였습니다.",
+      measuredAt: "2026-12-01",
     },
   },
 
