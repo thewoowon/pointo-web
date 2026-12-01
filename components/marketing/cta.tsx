@@ -15,8 +15,9 @@ export const CONTACT_MAIL =
 
 type Tone = "on-brand" | "on-light";
 
+// `press`: 올리면 살짝 뜨고 누르면 들어간다(globals.css, 동작 줄이기면 꺼짐).
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-semibold transition-colors sm:px-7 sm:text-base";
+  "press inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-[15px] font-semibold transition-colors sm:px-7 sm:text-base";
 
 function AppleMark({ size = 19 }: { size?: number }) {
   return (

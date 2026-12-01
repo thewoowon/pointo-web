@@ -1,6 +1,8 @@
 import Link from "next/link";
 
+import { Logo } from "@/components/brand/logo";
 import { CONTACT_MAIL } from "@/components/marketing/cta";
+import { RevealObserver } from "@/components/motion/reveal-observer";
 import { industries } from "@/content/industries";
 
 /**
@@ -40,14 +42,18 @@ const INDUSTRY_LINKS = industries.map((i) => ({
   label: i.label,
 }));
 
-function Wordmark() {
+/**
+ * 로고. 헤더에서는 처음 뜰 때 꽃이 피고 점이 튀어 오른다(animated). 올리면
+ * 꽃이 60° 돈다. 푸터는 정적이다 — 한 화면에서 두 번 움직일 이유가 없다.
+ */
+function Wordmark({ animated = false }: { animated?: boolean }) {
   return (
     <Link
       href="/"
-      className="text-xl font-bold tracking-tight text-primary"
+      className="logo-link inline-flex text-primary"
       aria-label="포인토 홈"
     >
-      포인토
+      <Logo animated={animated} className="h-[26px] w-auto sm:h-7" />
     </Link>
   );
 }
@@ -56,7 +62,7 @@ function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Wordmark />
+        <Wordmark animated />
         {/*
          * 좁은 화면에서는 링크를 감춘다. 폰으로 들어온 사람이 눌러야 하는 건
          * 로그인 하나뿐이고, 나머지는 스크롤하면 다 나온다.
@@ -73,7 +79,7 @@ function Header() {
           ))}
           <Link
             href="/login"
-            className="rounded-lg border border-border px-4 py-2 font-semibold transition-colors hover:bg-surface-alt"
+            className="press rounded-lg border border-border px-4 py-2 font-semibold transition-colors hover:bg-surface-alt"
           >
             사장님 로그인
           </Link>
@@ -174,6 +180,7 @@ export default function MarketingLayout({
       <Header />
       {children}
       <Footer />
+      <RevealObserver />
     </>
   );
 }

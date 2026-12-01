@@ -2,11 +2,16 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import type { CSSProperties } from "react";
+
+import { LogoSymbol } from "@/components/brand/logo";
 import { JsonLd } from "@/components/json-ld";
 import { AppStoreButton, ContactButton } from "@/components/marketing/cta";
 import { Testimonials } from "@/components/marketing/testimonials";
+import { CountUp } from "@/components/motion/count-up";
+import { Typewriter } from "@/components/motion/typewriter";
 import { industries } from "@/content/industries";
-import { stats, toManCheon, withComma } from "@/content/stats";
+import { stats } from "@/content/stats";
 import {
   graph,
   organizationSchema,
@@ -43,6 +48,7 @@ export default function Home() {
         )}
       />
       <Hero />
+      <StoresBand />
       <PaperVsPointo />
       <Features />
       <Industries />
@@ -57,68 +63,195 @@ export default function Home() {
    히어로
    ──────────────────────────────────────────────────────────────────────── */
 
+/** 등장 순서를 CSS 변수로 넘긴다(globals.css의 `.enter`). */
+const delay = (seconds: number) =>
+  ({ "--enter-delay": `${seconds}s` }) as CSSProperties;
+
+/*
+ * 히어로에서 타자로 돌아가는 업종. **실제로 손님이 있는 매장의 업종만** 쓴다
+ * (2026-12-01 매장 목록 기준). "학원"처럼 아직 한 곳도 없는 업종을 넣으면
+ * "어디서요?"라는 질문에 답할 수 없다.
+ */
+const TYPED_INDUSTRIES = [
+  "카페",
+  "볼링장",
+  "곰탕집",
+  "미용실",
+  "네일샵",
+  "안경원",
+  "베이커리",
+  "보드게임카페",
+];
+
 function Hero() {
   return (
     // 스크린샷 배경이 정확히 이 파랑이라 폰이 배경에서 솟은 것처럼 이어진다.
     <section className="relative overflow-hidden bg-primary text-white">
-      <div className="mx-auto grid max-w-6xl gap-4 px-6 pt-14 sm:pt-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-24">
+      {/* 배경 장식 — 로고의 꽃이 천천히 돌고, 위성 점 몇 개가 떠다닌다. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <LogoSymbol
+          spin
+          className="absolute -right-48 -top-48 w-[380px] text-white/[0.07] sm:-right-40 sm:-top-40 sm:w-[560px] lg:-right-24 lg:-top-48 lg:w-[640px] lg:text-white/[0.08]"
+        />
+        <span className="drift absolute left-[6%] top-[14%] size-3 rounded-full bg-white/20" />
+        <span
+          className="drift absolute left-[44%] top-[58%] hidden size-2 rounded-full bg-white/25 lg:block"
+          style={{ "--drift-duration": "7s" } as CSSProperties}
+        />
+        <span
+          className="drift absolute bottom-[22%] right-[8%] size-4 rounded-full bg-white/15"
+          style={{ "--drift-duration": "11s" } as CSSProperties}
+        />
+      </div>
+
+      <div className="relative mx-auto grid max-w-6xl gap-4 px-6 pt-14 sm:pt-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10 lg:pt-24">
         <div className="lg:pb-24">
-          <p className="text-[13px] font-semibold tracking-wide text-white/70 sm:text-sm">
-            카페 · 볼링장 · 미용실 · 학원 · 동네 어디든
+          <p className="enter inline-flex items-center gap-2.5 rounded-full bg-white/[0.12] py-1.5 pl-3 pr-4 text-[13px] font-medium text-white/80 sm:text-sm">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full rounded-full bg-white/70 motion-safe:animate-ping" />
+              <span className="relative inline-flex size-2 rounded-full bg-white" />
+            </span>
+            <span className="sr-only">
+              카페, 볼링장, 미용실 등 {stats.stores}곳 넘는 매장에서 쓰고
+              있어요
+            </span>
+            <span aria-hidden="true">
+              <Typewriter
+                words={TYPED_INDUSTRIES}
+                className="font-bold text-white"
+              />
+              에서도 쓰고 있어요
+            </span>
           </p>
           {/* h1은 검색해서 들어온 사람이 자기가 친 말을 그대로 봐야 한다.
               확인된 유입 검색어가 "포인트 적립"이라 그 말을 첫 줄에 둔다. */}
-          <h1 className="mt-4 text-[2rem] font-bold leading-[1.25] sm:text-5xl sm:leading-[1.2]">
-            포인트 적립,
-            <br />
-            공기계 한 대면
-            <br />
-            충분합니다
+          <h1 className="mt-5 text-[2rem] font-bold leading-[1.25] sm:text-5xl sm:leading-[1.2]">
+            <span className="enter block" style={delay(0.08)}>
+              포인트 적립,
+            </span>
+            <span className="enter block" style={delay(0.16)}>
+              공기계 한 대면
+            </span>
+            <span className="enter block" style={delay(0.24)}>
+              충분합니다
+            </span>
           </h1>
-          <p className="mt-6 max-w-md text-[17px] leading-relaxed text-white/85 sm:text-lg">
+          <p
+            className="enter mt-6 max-w-md text-[17px] leading-relaxed text-white/85 sm:text-lg"
+            style={delay(0.34)}
+          >
             결제 금액만 누르면 적립률만큼 자동으로 쌓입니다. 손님은 전화번호만
             누르면 끝. 쓰던 포스는 그대로 두세요.
           </p>
-          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+          <div
+            className="enter mt-9 flex flex-col gap-3 sm:flex-row"
+            style={delay(0.44)}
+          >
             <AppStoreButton tone="on-brand" />
             <ContactButton tone="on-brand" />
           </div>
-          {/* 숫자는 content/stats.ts 한 곳에서만 온다. 손으로 고치지 말 것. */}
-          <dl className="mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-white/20 pt-7">
+          {/* 숫자는 content/stats.ts 한 곳에서만 온다. 손으로 고치지 말 것.
+              data-motion: CountUp이 "아직 안 보이는 중"인지 여기서 확인한다. */}
+          <dl
+            data-motion
+            className="enter mt-12 grid max-w-lg grid-cols-3 gap-4 border-t border-white/20 pt-7"
+            style={delay(0.6)}
+          >
             <Stat
-              value={`${withComma(stats.customers)}명`}
+              value={<CountUp value={stats.stores} suffix="곳+" />}
+              label="함께하는 매장"
+            />
+            <Stat
+              value={<CountUp value={stats.customers} suffix="명" />}
               label="누적 가입 고객"
             />
             <Stat
-              value={`${toManCheon(stats.events)}건`}
+              value={
+                <CountUp value={stats.events} format="manCheon" suffix="건" />
+              }
               label="쌓인 적립·사용"
             />
-            <Stat value="0원" label="포스·쿠폰 인쇄 비용" />
           </dl>
         </div>
 
-        {/* 폰은 섹션 바닥에 붙여 잘린 아래쪽이 화면 밖으로 이어지게 둔다. */}
+        {/* 폰은 섹션 바닥에 붙여 잘린 아래쪽이 화면 밖으로 이어지게 둔다.
+            떠오를 때 아래로 생기는 틈은 스크린샷 배경과 같은 파랑이라 안 보인다. */}
         <div className="flex items-end justify-center lg:justify-end">
-          <Image
-            src="/screenshot/phone-stamp.webp"
-            alt="포인토 고객 화면 — 이름과 함께 모인 스탬프 6개, 사용 가능한 쿠폰이 보인다"
-            width={900}
-            height={1487}
-            priority
-            className="w-[276px] max-w-full sm:w-[330px] lg:w-[380px]"
-          />
+          <div className="enter-rise">
+            <Image
+              src="/screenshot/phone-stamp.webp"
+              alt="포인토 고객 화면 — 이름과 함께 모인 스탬프 6개, 사용 가능한 쿠폰이 보인다"
+              width={900}
+              height={1487}
+              priority
+              className="w-[276px] max-w-full sm:w-[330px] lg:w-[380px]"
+            />
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label }: { value: React.ReactNode; label: string }) {
   return (
     <div>
-      <dt className="tabular text-2xl font-bold sm:text-[28px]">{value}</dt>
+      <dt className="text-2xl font-bold sm:text-[28px]">{value}</dt>
       <dd className="mt-1 text-[13px] leading-snug text-white/70">{label}</dd>
     </div>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+   쓰고 있는 매장들 — 업종 이름이 흐르는 띠
+
+   매장 이름은 쓰지 않는다(사장님 동의 없이 실명을 걸지 않는 원칙). 대신
+   업종을 보여준다. "카페 앱"이 아니라는 걸 한 줄로 말하는 자리다.
+   업종은 2026-12-01 매장 목록에서 손님이 있는 곳만 골랐다.
+   ──────────────────────────────────────────────────────────────────────── */
+
+const LIVE_INDUSTRIES = [
+  "카페",
+  "볼링장",
+  "곰탕집",
+  "골프",
+  "미용실",
+  "네일샵",
+  "안경원",
+  "베이커리",
+  "보드게임카페",
+  "금은방",
+  "뷰티숍",
+  "웰니스센터",
+];
+
+function StoresBand() {
+  return (
+    <section className="border-b border-border py-10 sm:py-12">
+      <p className="reveal px-6 text-center text-[15px] font-semibold text-app-text-high sm:text-[17px]">
+        <span className="text-primary">{stats.stores}곳 넘는 매장</span>이
+        포인토로 단골을 쌓고 있어요
+      </p>
+      {/* 띠는 같은 목록을 두 번 이어 붙여 -50%만큼 흘린다. 두 번째 벌은
+          장식이라 화면 읽기 프로그램과 '동작 줄이기' 화면에서는 뺀다. */}
+      <div className="marquee mt-6 overflow-hidden">
+        <ul className="marquee-track" aria-label="포인토를 쓰는 업종">
+          {[...LIVE_INDUSTRIES, ...LIVE_INDUSTRIES].map((label, i) => {
+            const copy = i >= LIVE_INDUSTRIES.length;
+            return (
+              <li
+                key={`${label}-${i}`}
+                aria-hidden={copy || undefined}
+                className={`${copy ? "marquee-copy " : ""}mx-1.5 my-1.5 flex shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-4 py-2 text-[14px] font-medium text-app-text-high sm:text-[15px]`}
+              >
+                <span className="size-1.5 rounded-full bg-primary" />
+                {label}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
   );
 }
 
@@ -142,11 +275,11 @@ function PaperVsPointo() {
   return (
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <h2 className="max-w-xl text-[26px] font-bold leading-snug sm:text-[34px]">
+        <h2 className="reveal max-w-xl text-[26px] font-bold leading-snug sm:text-[34px]">
           종이 쿠폰은, 사장님이 대신 일해 줘야 굴러갑니다
         </h2>
         <div className="mt-10 grid gap-4 sm:mt-12 lg:grid-cols-2 lg:gap-6">
-          <div className="rounded-app-xl bg-surface-alt p-7 sm:p-9">
+          <div className="reveal rounded-app-xl bg-surface-alt p-7 sm:p-9">
             <p className="text-sm font-semibold text-muted">지금까지</p>
             <ul className="mt-5 space-y-4">
               {PAPER.map((line) => (
@@ -163,7 +296,7 @@ function PaperVsPointo() {
             </ul>
           </div>
 
-          <div className="rounded-app-xl border border-primary/15 bg-app-brand-subtle p-7 shadow-app-sm sm:p-9">
+          <div className="reveal reveal-late rounded-app-xl border border-primary/15 bg-app-brand-subtle p-7 shadow-app-sm sm:p-9">
             <p className="text-sm font-semibold text-primary">포인토를 쓰면</p>
             <ul className="mt-5 space-y-4">
               {POINTO.map((line) => (
@@ -190,10 +323,11 @@ function Check() {
       viewBox="0 0 20 20"
       fill="none"
       aria-hidden="true"
-      className="mt-1 shrink-0 text-primary"
+      className="draw-check mt-1 shrink-0 text-primary"
     >
       <path
         d="M4.5 10.5 8 14l7.5-8"
+        pathLength={1}
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
@@ -212,7 +346,7 @@ function Features() {
     // 배경색이 스크린샷 배경(#f1f5f9)과 같아야 이미지 테두리가 보이지 않는다.
     <section id="features" className="bg-surface-alt">
       <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
-        <div className="max-w-xl">
+        <div className="reveal max-w-xl">
           <p className="text-sm font-semibold text-primary">화면으로 보기</p>
           <h2 className="mt-3 text-[26px] font-bold leading-snug sm:text-[34px]">
             설명서가 필요 없는 화면만 남겼습니다
@@ -316,7 +450,7 @@ function FeatureRow({
 }: FeatureRowProps) {
   return (
     <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-      <div className={reverse ? "lg:order-2" : undefined}>
+      <div className={`reveal ${reverse ? "lg:order-2" : ""}`}>
         <p className="tabular text-sm font-semibold text-primary">{index}</p>
         <h3 className="mt-3 text-[22px] font-bold leading-snug sm:text-[28px]">
           {title}
@@ -333,7 +467,9 @@ function FeatureRow({
           ))}
         </ul>
       </div>
-      <div className={`flex justify-center ${reverse ? "lg:order-1" : ""}`}>
+      <div
+        className={`reveal reveal-late flex justify-center ${reverse ? "lg:order-1" : ""}`}
+      >
         <Image
           src={`/screenshot/${image}.webp`}
           alt={alt}
@@ -358,7 +494,7 @@ function WideShot({
 }: Omit<FeatureRowProps, "bullets" | "reverse">) {
   return (
     <div>
-      <div className="max-w-lg">
+      <div className="reveal max-w-lg">
         <p className="tabular text-sm font-semibold text-primary">{index}</p>
         <h3 className="mt-3 text-[22px] font-bold leading-snug sm:text-[28px]">
           {title}
@@ -373,7 +509,7 @@ function WideShot({
         width={width}
         height={height}
         sizes="(max-width: 1152px) 100vw, 1152px"
-        className="mt-8 w-full"
+        className="reveal reveal-late mt-8 w-full"
       />
     </div>
   );
@@ -392,7 +528,7 @@ function Industries() {
   return (
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="max-w-xl">
+        <div className="reveal max-w-xl">
           <p className="text-sm font-semibold text-primary">업종별로 보기</p>
           <h2 className="mt-3 text-[26px] font-bold leading-snug sm:text-[34px]">
             무엇을 셀지는 매장이 정합니다
@@ -404,22 +540,34 @@ function Industries() {
         </div>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {industries.map((industry) => (
-            <Link
+          {/* 등장(.reveal)과 눌림(.press)은 둘 다 transform을 쓴다. 한 요소에
+              두면 transition이 서로 덮으므로 감싸서 나눈다. */}
+          {industries.map((industry, i) => (
+            <div
               key={industry.slug}
-              href={`/for/${industry.slug}`}
-              className="group rounded-app-xl border border-border p-6 transition-colors hover:border-primary/30 hover:bg-app-brand-subtle"
+              className={`reveal ${i % 2 ? "reveal-late" : ""}`}
             >
-              <p className="text-[17px] font-bold group-hover:text-primary">
-                {industry.label}
-              </p>
-              <p className="mt-2 text-[14px] leading-relaxed text-muted">
-                {industry.unit} 단위로 {industry.recommend.mode} 적립
-              </p>
-              <span className="mt-4 inline-block text-[14px] font-medium text-primary">
-                자세히 보기 →
-              </span>
-            </Link>
+              <Link
+                href={`/for/${industry.slug}`}
+                className="press group block h-full rounded-app-xl border border-border p-6 transition-colors hover:border-primary/30 hover:bg-app-brand-subtle hover:shadow-app-md"
+              >
+                <p className="text-[17px] font-bold group-hover:text-primary">
+                  {industry.label}
+                </p>
+                <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                  {industry.unit} 단위로 {industry.recommend.mode} 적립
+                </p>
+                <span className="mt-4 inline-flex items-center gap-1 text-[14px] font-medium text-primary">
+                  자세히 보기
+                  <span
+                    aria-hidden="true"
+                    className="transition-transform duration-200 group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </span>
+              </Link>
+            </div>
           ))}
         </div>
       </div>
@@ -450,12 +598,17 @@ function HowItWorks() {
   return (
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <h2 className="max-w-lg text-[26px] font-bold leading-snug sm:text-[34px]">
+        <h2 className="reveal max-w-lg text-[26px] font-bold leading-snug sm:text-[34px]">
           오늘 신청하면, 오늘 적립을 시작합니다
         </h2>
         <ol className="mt-12 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="border-t-2 border-primary pt-6">
+            <li key={step.title} className="reveal">
+              {/* 선이 왼쪽에서 그어지며 단계가 이어지는 느낌을 준다. */}
+              <div
+                aria-hidden="true"
+                className="draw-line mb-6 h-0.5 rounded-full bg-primary"
+              />
               <p className="tabular text-sm font-semibold text-primary">
                 STEP {i + 1}
               </p>
@@ -479,8 +632,18 @@ function HowItWorks() {
 
 function ClosingCta() {
   return (
-    <section className="bg-primary text-white">
-      <div className="mx-auto max-w-6xl px-6 py-20 text-center sm:py-24">
+    <section className="relative overflow-hidden bg-primary text-white">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <LogoSymbol
+          spin
+          className="absolute -bottom-40 -left-24 w-[360px] text-white/[0.07] sm:w-[440px]"
+        />
+        <LogoSymbol
+          spin
+          className="absolute -right-28 -top-36 hidden w-[320px] text-white/[0.05] sm:block"
+        />
+      </div>
+      <div className="reveal relative mx-auto max-w-6xl px-6 py-20 text-center sm:py-24">
         <h2 className="text-[26px] font-bold leading-snug sm:text-[34px]">
           쿠폰 한 번 인쇄할 비용이면,
           <br className="sm:hidden" /> 계속 씁니다

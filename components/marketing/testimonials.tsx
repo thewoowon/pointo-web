@@ -15,7 +15,7 @@ export function Testimonials() {
   return (
     <section id="reviews" className="py-20 sm:py-28">
       <div className="mx-auto max-w-6xl px-6">
-        <div className="max-w-xl">
+        <div className="reveal max-w-xl">
           <p className="text-sm font-semibold text-primary">
             {confirmed ? "실제 사장님 후기" : "도입 매장 이야기"}
           </p>
@@ -25,10 +25,10 @@ export function Testimonials() {
         </div>
 
         <div className="mt-10 grid gap-4 sm:mt-12 lg:grid-cols-2 lg:gap-6">
-          {testimonials.map((t) => (
+          {testimonials.map((t, i) => (
             <figure
               key={t.store + t.area}
-              className="flex flex-col rounded-app-xl border border-border bg-surface p-7 shadow-app-sm sm:p-9"
+              className={`reveal ${i % 2 ? "reveal-late " : ""}flex flex-col rounded-app-xl border border-border bg-surface p-7 shadow-app-sm sm:p-9`}
             >
               <Quote />
               <blockquote className="mt-5 flex-1 text-[17px] leading-relaxed text-app-text-high sm:text-lg">
