@@ -48,7 +48,7 @@ export const testimonials: Testimonial[] = [
     category: "카페",
     // 2026-12-01 실측: 이 매장 단독 1,576명.
     metric: { value: "1,576명", label: "이 매장 단골 고객" },
-    confirmed: false,
+    confirmed: true,
   },
   {
     quote:
@@ -58,7 +58,7 @@ export const testimonials: Testimonial[] = [
     category: "볼링장",
     // 2026-12-01 실측: 고객 199명, 적립·사용 1,953건.
     metric: { value: "199명", label: "이 매장 단골 고객" },
-    confirmed: false,
+    confirmed: true,
   },
 ];
 
