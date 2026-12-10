@@ -11,6 +11,7 @@ import {
   maskPhone,
 } from "@/lib/format";
 import { Spinner } from "@/components/ui/spinner";
+import { PointGivePanel } from "@/components/point-give-panel";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
@@ -20,7 +21,7 @@ const DATE_FORMAT = new Intl.DateTimeFormat("ko-KR", {
 });
 
 /**
- * 고객 상세 — RN DetailView의 웹 버전.
+ * 고객 상세 — RN DetailView의 웹 버전. 포인트 매장이면 적립·사용 패널이 붙는다.
  *
  * 보유 쿠폰은 `coupons`(쿠폰 타입 id → 개수) 맵에 들어 있는데, 표시 이름은
  * 매장 설정(StoreConfig.couponTypes)에 있다. 매장 설정 화면을 옮기기 전이라
@@ -34,10 +35,13 @@ export function CustomerDetail({
   storeCode,
   customer,
   config,
+  onUpdated,
 }: {
   storeCode: string;
   customer: CustomerHit;
   config: StoreConfig;
+  /** 적립·사용 후 바뀐 고객. 목록의 잔액도 같이 맞추려고 올려보낸다 */
+  onUpdated?: (customer: CustomerHit) => void;
 }) {
   // 보유량이 사는 필드가 모드마다 다르다 — 포인트=points, 스탬프=stamps.
   const isPoint = config.mode === "point";
@@ -73,7 +77,7 @@ export function CustomerDetail({
             <dt className="text-xs text-app-text-low">
               {isPoint ? "포인트" : "스탬프"}
             </dt>
-            <dd className="tabular mt-1 text-xl font-bold">
+            <dd className="tabular mt-1 text-xl font-bold" aria-live="polite">
               {isPoint
                 ? `${pointsOf(customer).toLocaleString()}${config.pointUnit}`
                 : (customer.stamps ?? 0)}
@@ -97,6 +101,23 @@ export function CustomerDetail({
           </p>
         ) : null}
       </header>
+
+      {isPoint ? (
+        <PointGivePanel
+          storeCode={storeCode}
+          phone={customer.phone}
+          config={config}
+          balance={pointsOf(customer)}
+          onDone={(result) =>
+            onUpdated?.({
+              ...customer,
+              points: result.points,
+              last_used: result.lastUsed,
+              recentLogs: result.recentLogs,
+            })
+          }
+        />
+      ) : null}
 
       <div className="px-5 py-4">
         <h2 className="mb-3 text-sm font-semibold text-app-text-high">

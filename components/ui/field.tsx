@@ -41,7 +41,7 @@ export function Field({
   onChange: (value: string) => void;
   type?: "text" | "email";
   hint?: string;
-  inputMode?: "numeric" | "text" | "email";
+  inputMode?: "numeric" | "decimal" | "text" | "email";
 }) {
   return (
     <label className="block">
@@ -52,7 +52,7 @@ export function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className={`mt-1.5 h-11 w-full rounded-app-sm border border-app-line px-3.5 text-base outline-none transition focus:border-app-brand ${
-          inputMode === "numeric" ? "tabular" : ""
+          inputMode === "numeric" || inputMode === "decimal" ? "tabular" : ""
         }`}
       />
       {hint ? <span className="mt-1 block text-xs text-app-text-low">{hint}</span> : null}

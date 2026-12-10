@@ -17,6 +17,8 @@ import type { StoreConfig } from "@/lib/firestore/types";
 import { maskPhone } from "@/lib/format";
 import { Spinner } from "@/components/ui/spinner";
 import { CustomerDetail } from "@/components/customer-detail";
+import { RegisterCustomer } from "@/components/register-customer";
+import { isValidPhone } from "@/lib/firestore/customer";
 
 /**
  * 고객 검색 — RN CustomerSearchSheet의 웹 버전.
@@ -27,6 +29,10 @@ import { CustomerDetail } from "@/components/customer-detail";
  *
  * 데스크톱은 시트 대신 좌우 2단으로 둔다. 목록에서 고객을 고르면 오른쪽에
  * 이력이 뜨고, 검색어를 바꿔도 선택이 유지돼 여러 고객을 비교하기 쉽다.
+ *
+ * 포인트 매장은 오른쪽 상세에서 바로 적립·사용한다. 번호 전체를 입력했는데
+ * 없는 고객이면 그 자리에서 등록할 수 있다 — 손님용 태블릿 없이 접수 데스크
+ * PC만 쓰는 매장을 위한 흐름이다.
  */
 export default function CustomersPage() {
   const { storeCode } = useParams<{ storeCode: string }>();
@@ -38,6 +44,8 @@ export default function CustomersPage() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<CustomerHit | null>(null);
+  // 바꾸면 목록을 다시 읽는다. 등록하려던 번호가 서버엔 이미 있을 때 쓴다.
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -62,7 +70,19 @@ export default function CustomersPage() {
     return () => {
       cancelled = true;
     };
-  }, [storeCode]);
+  }, [storeCode, reloadKey]);
+
+  /** 적립·사용·등록 뒤 목록과 선택을 같이 맞춘다 */
+  const upsertCustomer = (next: CustomerHit) => {
+    setCustomers((prev) => {
+      if (!prev) return [next];
+      const exists = prev.some((c) => c.phone === next.phone);
+      return exists
+        ? prev.map((c) => (c.phone === next.phone ? next : c))
+        : [next, ...prev];
+    });
+    setSelected(next);
+  };
 
   const digits = query.replace(/\D/g, "");
   const results = useMemo(
@@ -71,6 +91,10 @@ export default function CustomersPage() {
   );
 
   const tooShort = digits.length < MIN_QUERY_LENGTH;
+  const canRegister =
+    customers !== null &&
+    isValidPhone(digits) &&
+    !customers.some((c) => c.phone === digits);
   const isPoint = config.mode === "point";
 
   return (
@@ -87,7 +111,7 @@ export default function CustomersPage() {
           autoComplete="off"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="전화번호 뒷자리로 검색"
+          placeholder="전화번호 뒷자리로 검색 · 새 고객은 번호 전체 입력"
           className="tabular h-12 w-full rounded-app-sm border border-app-line px-4 text-base outline-none transition placeholder:text-app-text-low focus:border-app-brand"
         />
 
@@ -112,7 +136,7 @@ export default function CustomersPage() {
             <p className="rounded-app-md border border-dashed border-app-line-strong px-5 py-12 text-center text-sm text-app-text-mid">
               전화번호를 {MIN_QUERY_LENGTH}자리 이상 입력해주세요
             </p>
-          ) : results.length === 0 ? (
+          ) : results.length === 0 && canRegister ? null : results.length === 0 ? (
             <p className="rounded-app-md border border-dashed border-app-line-strong px-5 py-12 text-center text-sm text-app-text-mid">
               일치하는 고객이 없어요
             </p>
@@ -147,6 +171,18 @@ export default function CustomersPage() {
               })}
             </ul>
           )}
+
+          {canRegister ? (
+            <div className={results.length > 0 ? "mt-4" : ""}>
+              <RegisterCustomer
+                key={digits}
+                storeCode={storeCode}
+                phone={digits}
+                onRegistered={upsertCustomer}
+                onAlreadyExists={() => setReloadKey((k) => k + 1)}
+              />
+            </div>
+          ) : null}
         </div>
       </section>
 
@@ -158,10 +194,13 @@ export default function CustomersPage() {
             storeCode={storeCode}
             customer={selected}
             config={config}
+            onUpdated={upsertCustomer}
           />
         ) : (
           <div className="rounded-app-md border border-dashed border-app-line-strong px-5 py-16 text-center text-sm text-app-text-mid">
-            고객을 선택하면 적립 이력이 여기에 표시됩니다
+            {isPoint
+              ? "고객을 선택하면 여기서 적립·사용할 수 있어요"
+              : "고객을 선택하면 적립 이력이 여기에 표시됩니다"}
           </div>
         )}
       </section>

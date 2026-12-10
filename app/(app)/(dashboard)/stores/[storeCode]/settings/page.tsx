@@ -10,6 +10,7 @@ import {
 import type { PointPreset, StoreConfig } from "@/lib/firestore/types";
 import { Choice, Field, Section } from "@/components/ui/field";
 import { FullScreenSpinner, Spinner } from "@/components/ui/spinner";
+import { bpsToPctLabel, validateRatePct } from "@/lib/reward";
 
 /**
  * 매장 설정 — RN StoreSettingsScreen의 웹 버전.
@@ -67,6 +68,12 @@ function SettingsForm({
   );
   const [pointUnit, setPointUnit] = useState(initial.pointUnit);
   const [presets, setPresets] = useState<PointPreset[]>(initial.pointPresets ?? []);
+  const [pointEarnMode, setPointEarnMode] = useState<"manual" | "rate">(
+    initial.pointEarnMode ?? "manual",
+  );
+  const [ratePct, setRatePct] = useState(
+    initial.rewardRateBps ? bpsToPctLabel(initial.rewardRateBps) : "",
+  );
   const [sessionTimeout, setSessionTimeout] = useState(
     String(initial.sessionTimeoutSeconds),
   );
@@ -110,6 +117,15 @@ function SettingsForm({
       return fail("쿠폰 유효기간은 0 이상이어야 해요. (0 = 무기한)");
     }
 
+    // 앱과 같은 규칙: rate를 고를 때만 적립률을 검증·저장하고, 직접 입력으로
+    // 돌아가도 예전 적립률은 남겨둔다(다시 켤 때 그대로 쓰도록).
+    let rewardRateBps = initial.rewardRateBps ?? 0;
+    if (mode === "point" && pointEarnMode === "rate") {
+      const rate = validateRatePct(ratePct);
+      if (!rate.ok) return fail(rate.message);
+      rewardRateBps = rate.bps;
+    }
+
     let stamps = initial.stampsPerCoupon;
     let coupons = {
       couponTypes: initial.couponTypes,
@@ -144,6 +160,8 @@ function SettingsForm({
         levelIncrementOn: coupons.couponSequence[0],
         pointPresets: presets,
         pointUnit,
+        pointEarnMode,
+        rewardRateBps,
       });
       setStatus("saved");
       setMessage("설정이 반영되었어요.");
@@ -218,8 +236,28 @@ function SettingsForm({
         </>
       ) : (
         <Section title="포인트">
+          <Choice
+            label="적립 방식"
+            value={pointEarnMode}
+            onChange={setPointEarnMode}
+            options={[
+              { value: "manual", label: "포인트 직접 입력", description: "적립할 포인트를 그대로 입력" },
+              { value: "rate", label: "결제 금액 × 적립률", description: "결제 금액을 넣으면 자동 계산" },
+            ]}
+          />
+          {pointEarnMode === "rate" ? (
+            <Field
+              label="적립률 (%)"
+              value={ratePct}
+              onChange={setRatePct}
+              inputMode="decimal"
+              hint="예) 5를 넣으면 10,000원 결제 시 500포인트가 쌓여요. 소수점 아래는 버려요."
+            />
+          ) : null}
           <Field label="단위 표시" value={pointUnit} onChange={setPointUnit} />
-          <PresetEditor presets={presets} onChange={setPresets} />
+          {pointEarnMode === "manual" ? (
+            <PresetEditor presets={presets} onChange={setPresets} />
+          ) : null}
         </Section>
       )}
 

@@ -36,6 +36,13 @@ export interface StoreConfig {
   // 포인트 모드 전용
   pointPresets: PointPreset[];
   pointUnit: string;
+  /**
+   * 'rate' = 결제 금액 × 적립률, 'manual'(또는 없음) = 포인트 직접 입력.
+   * 앱 3.7.0에서 생겼다. 웹 설정 저장은 `...initial`로 이 값을 보존한다.
+   */
+  pointEarnMode?: "manual" | "rate";
+  /** 적립률(basis point). 250 = 2.5% */
+  rewardRateBps?: number;
   /** 쿠폰 유효기간 (일). 0이면 무기한 */
   couponExpiryDays: number;
   // 공통
@@ -138,6 +145,13 @@ export interface Log {
    * 없는 로그는 이 필드가 생기기 전 기록이라 매장의 현재 모드로 봐도 된다.
    */
   mode?: "stamp" | "point";
+  /** 적립 경로. 포인트 모드는 manual_amount(결제 금액) / manual_point(직접 입력) */
+  source?: string;
+  /** rate 적립일 때 결제 금액과 그때의 적립률 */
+  purchase_amount?: number;
+  reward_rate_bps?: number;
+  /** 'web'이면 점주 웹 대시보드에서 처리한 건. 없으면 앱 */
+  channel?: "web";
 }
 
 /** 스위처에 뿌릴 매장 요약 */

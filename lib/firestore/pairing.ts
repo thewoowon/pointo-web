@@ -122,14 +122,20 @@ export async function customerExists(
  * 처음 오는 번호면 고객 문서를 만든다. 앱 `useFirestore.addUser`와 같은 모양이어야
  * 한다 — 필드가 하나라도 어긋나면 매장 태블릿에서 본 값과 달라진다.
  * 이미 있으면(레거시 문서 포함) 아무것도 하지 않는다.
+ *
+ * `consentMethod`는 동의를 누가 받았는지다. 손님이 직접 화면에서 동의하면 없고,
+ * 점주 웹에서 직원이 등록하면 'staff_web' — 그 경우 동의는 매장이 받은 것이다.
+ *
+ * @returns 새로 만들었으면 true, 이미 있었으면 false
  */
 export async function ensureCustomer(
   storeCode: string,
   rawPhone: string,
-): Promise<void> {
+  consentMethod?: "staff_web",
+): Promise<boolean> {
   const db = getDb();
   const phone = normalizePhone(rawPhone);
-  if (await findUserDocId(storeCode, phone)) return;
+  if (await findUserDocId(storeCode, phone)) return false;
 
   const compositeId = `${phone}_${storeCode}`;
   const now = new Date().toISOString();
@@ -145,7 +151,12 @@ export async function ensureCustomer(
     hasRated: false,
     store_code: storeCode,
   });
-  await setDoc(doc(db, "terms", compositeId), { agreed: true, date: now });
+  await setDoc(doc(db, "terms", compositeId), {
+    agreed: true,
+    date: now,
+    ...(consentMethod ? { method: consentMethod } : {}),
+  });
+  return true;
 }
 
 /** 한 건의 이력을 그 자체로 식별한다. 같은 값이면 새 적립이 아니다. */

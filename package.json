@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:html": "node scripts/check-html.mjs",
-    "test": "tsx lib/__tests__/stats.test.mts"
+    "test": "tsx lib/__tests__/stats.test.mts && tsx lib/__tests__/reward.test.mts"
   },
   "dependencies": {
     "@mdx-js/loader": "^3.1.1",
