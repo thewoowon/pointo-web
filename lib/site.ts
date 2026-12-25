@@ -16,6 +16,9 @@ export const SITE_DESCRIPTION =
 
 export const APP_STORE_URL = "https://apps.apple.com/app/id6763893004";
 
+export const PLAY_STORE_URL =
+  "https://play.google.com/store/apps/details?id=com.thewoowon.pointo";
+
 export const CONTACT_EMAIL = "thewoowon@gmail.com";
 
 /** 절대 URL로 바꾼다. JSON-LD와 canonical은 상대 경로를 받지 않는다. */

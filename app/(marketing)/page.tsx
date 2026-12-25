@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 
 import { LogoSymbol } from "@/components/brand/logo";
 import { JsonLd } from "@/components/json-ld";
-import { AppStoreButton, ContactButton } from "@/components/marketing/cta";
+import { ContactButton, StoreButtons } from "@/components/marketing/cta";
 import { Testimonials } from "@/components/marketing/testimonials";
 import { CountUp } from "@/components/motion/count-up";
 import { Typewriter } from "@/components/motion/typewriter";
@@ -147,7 +147,7 @@ function Hero() {
             className="enter mt-9 flex flex-col gap-3 sm:flex-row"
             style={delay(0.44)}
           >
-            <AppStoreButton tone="on-brand" />
+            <StoreButtons tone="on-brand" />
             <ContactButton tone="on-brand" />
           </div>
           {/* 숫자는 content/stats.ts 한 곳에서만 온다. 손으로 고치지 말 것.
@@ -653,7 +653,7 @@ function ClosingCta() {
           맞는 설정까지 같이 잡아 드립니다.
         </p>
         <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-          <AppStoreButton tone="on-brand" />
+          <StoreButtons tone="on-brand" />
           <ContactButton tone="on-brand" />
         </div>
       </div>

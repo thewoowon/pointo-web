@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { JsonLd } from "@/components/json-ld";
-import { AppStoreButton, ContactButton } from "@/components/marketing/cta";
+import { ContactButton, StoreButtons } from "@/components/marketing/cta";
 import { findIndustry, industries, type Industry } from "@/content/industries";
 import { allPosts, readSource } from "@/lib/blog";
 import { PostCard } from "@/components/blog/post-card";
@@ -106,7 +106,7 @@ function Hero({ industry }: { industry: Industry }) {
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-            <AppStoreButton tone="on-brand" />
+            <StoreButtons tone="on-brand" />
             <ContactButton tone="on-brand" />
           </div>
 

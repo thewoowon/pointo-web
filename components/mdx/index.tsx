@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { AppStoreButton, ContactButton } from "@/components/marketing/cta";
+import { ContactButton, StoreButtons } from "@/components/marketing/cta";
 
 /**
  * MDX 본문 안에서 쓰는 컴포넌트들.
@@ -237,7 +237,7 @@ export function InlineCta({
       </p>
       <p className="mt-3 text-[15px] leading-relaxed text-white/85">{body}</p>
       <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-        <AppStoreButton tone="on-brand" />
+        <StoreButtons tone="on-brand" />
         <ContactButton tone="on-brand" />
       </div>
     </div>

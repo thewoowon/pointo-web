@@ -74,7 +74,7 @@ export function softwareApplicationSchema() {
     "@type": "SoftwareApplication",
     name: SITE_NAME,
     applicationCategory: "BusinessApplication",
-    operatingSystem: "iOS",
+    operatingSystem: "iOS, Android",
     url: SITE_URL,
     installUrl: APP_STORE_URL,
     description: SITE_DESCRIPTION,
