@@ -539,7 +539,7 @@ function Industries() {
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {/* 등장(.reveal)과 눌림(.press)은 둘 다 transform을 쓴다. 한 요소에
               두면 transition이 서로 덮으므로 감싸서 나눈다. */}
           {industries.map((industry, i) => (
