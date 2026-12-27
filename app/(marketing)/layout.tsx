@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Analytics } from "@vercel/analytics/next";
 
 import { Logo } from "@/components/brand/logo";
 import { CONTACT_MAIL } from "@/components/marketing/cta";
@@ -181,6 +182,9 @@ export default function MarketingLayout({
       {children}
       <Footer />
       <RevealObserver />
+      {/* 방문 분석은 마케팅 페이지에만. 우편 제안서 QR의 utm_content로 어느 시설이
+          찍었는지 보려고 붙였다. 점주 대시보드·고객 조회(/s/[storeCode])는 제외. */}
+      <Analytics />
     </>
   );
 }
